@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIU</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bebas+Neue&display=swap');
+  :root{--gold:#f5c518;--gold-dark:#d4a800;--orange:#e8720c;--bg:#0a0a0a;--surface:#111111;--surface2:#1a1a1a;--surface3:#252525;--text:#ffffff;--text-muted:#777;--danger:#e74c3c;--radius:12px}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto}
+  .page{display:none;min-height:100vh;flex-direction:column}
+  .page.active{display:flex}
+  #page-login,#page-signup{padding:48px 28px 40px;justify-content:flex-start}
+  .auth-logo{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:4px;color:var(--gold);margin-bottom:32px;text-align:center}
+  .auth-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+  .auth-title{font-size:28px;font-weight:900}
+  .auth-switch-link{color:var(--gold);font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--gold);padding:8px 18px;border-radius:20px;transition:all .2s}
+  .auth-switch-link:hover{background:var(--gold);color:#111}
+  .social-row{display:flex;gap:14px;margin-bottom:28px}
+  .social-btn{flex:1;height:50px;border-radius:10px;border:1.5px solid var(--surface3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;gap:6px;background:var(--surface2);color:var(--text);transition:border-color .2s}
+  .social-btn:hover{border-color:var(--gold)}
+  .divider-row{display:flex;align-items:center;gap:12px;margin-bottom:24px;color:var(--text-muted);font-size:13px;font-weight:700}
+  .divider-row::before,.divider-row::after{content:'';flex:1;height:1px;background:var(--surface3)}
+  .form-group{margin-bottom:14px}
+  .form-input{width:100%;background:var(--surface2);border:1.5px solid var(--surface3);border-radius:10px;padding:16px 18px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;outline:none;transition:border-color .2s}
+  .form-input::placeholder{color:var(--text-muted)}
+  .form-input:focus{border-color:var(--gold)}
+  .form-input.error{border-color:var(--danger)}
+  .error-msg{color:var(--danger);font-size:12px;margin-top:5px;display:none}
+  .error-msg.show{display:block}
+  .btn-primary{width:100%;background:var(--gold);color:#111;border:none;border-radius:10px;padding:18px;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;cursor:pointer;margin-top:8px;transition:background .2s}
+  .btn-primary:hover{background:var(--gold-dark)}
+  .forgot-link{text-align:center;margin-top:16px;font-size:14px;color:var(--text-muted);cursor:pointer;font-weight:700}
+  .forgot-link:hover{color:var(--gold)}
+  .terms-text{font-size:12px;color:var(--text-muted);margin-top:16px;line-height:1.6;text-align:center}
+  .terms-text a{color:var(--gold);cursor:pointer}
+  .checkbox-row{display:flex;align-items:flex-start;gap:10px;margin-top:14px}
+  .checkbox-row input[type="checkbox"]{width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:var(--gold)}
+  .checkbox-row label{font-size:12px;color:var(--text-muted);line-height:1.5}
+  .checkbox-row label a{color:var(--gold)}
+  #page-home{padding-bottom:80px}
+  .hero-banner{position:relative;height:240px;overflow:hidden;margin-bottom:20px}
+  .hero-img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero-overlay{position:absolute;bottom:0;left:0;right:0;padding:20px 16px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+  .hero-badge{display:inline-block;background:var(--gold);color:#111;font-size:10px;font-weight:900;padding:3px 8px;border-radius:4px;margin-bottom:6px;text-transform:uppercase}
+  .hero-title{font-size:24px;font-weight:900}
+  .hero-meta{color:var(--gold);font-size:12px;margin-top:4px;font-weight:600}
+  .section-title{font-size:17px;font-weight:900;padding:0 16px;margin-bottom:12px}
+  .gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-bottom:28px}
+  .gallery-card{background:var(--surface);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .2s}
+  .gallery-card:hover{transform:scale(1.02)}
+  .gallery-thumb{width:100%;height:140px;object-fit:cover;display:block;background:var(--surface3)}
+  .gallery-caption{padding:8px 10px 10px}
+  .gallery-caption-title{font-size:12px;font-weight:800;line-height:1.3;color:var(--text)}
+  .gallery-caption-sub{font-size:11px;color:var(--text-muted);margin-top:2px;font-weight:600}
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0d0d0d;border-top:1px solid #1e1e1e;display:flex;z-index:100}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 8px;cursor:pointer;color:var(--text-muted);font-size:11px;font-weight:700;gap:4px;transition:color .2s}
+  .nav-item.active{color:var(--gold)}
+  .nav-item svg{width:22px;height:22px}
+  #page-search{padding:20px 16px 80px}
+  .search-bar-wrap{display:flex;align-items:center;background:var(--surface2);border-radius:10px;padding:12px 16px;margin-bottom:24px;gap:10px;border:1.5px solid var(--surface3)}
+  .search-bar-wrap input{background:none;border:none;outline:none;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;flex:1}
+  .search-bar-wrap input::placeholder{color:var(--text-muted)}
+  .genre-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .genre-card{border-radius:var(--radius);padding:22px 16px;font-weight:900;font-size:15px;cursor:pointer;transition:opacity .2s;min-height:65px;display:flex;align-items:center}
+  .genre-card:hover{opacity:.85}
+  #page-shorts{align-items:center;justify-content:center;min-height:100vh;text-align:center;color:var(--text-muted);padding-bottom:80px}
+  #page-profile{padding-bottom:80px}
+  .profile-header{display:flex;align-items:center;gap:18px;padding:28px 20px 24px}
+  .profile-avatar{width:72px;height:72px;border-radius:50%;border:2px solid #444;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--gold),#e67e22);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#111}
+  .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .profile-name{font-size:24px;font-weight:900}
+  .profile-subtitle{color:var(--text-muted);font-size:14px;margin-top:3px;font-weight:600}
+  .upgrade-banner{margin:0 16px 8px;background:#1c1a18;border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;border:1px solid #2a2520}
+  .upgrade-banner-text{font-weight:800;font-size:15px}
+  .btn-upgrade{background:linear-gradient(135deg,var(--orange),#f5a623);color:#fff;border:none;border-radius:22px;padding:10px 22px;font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap}
+  .profile-menu{padding:8px 0 0}
+  .menu-item{display:flex;align-items:center;justify-content:space-between;padding:20px;border-bottom:1px solid #161616;cursor:pointer;transition:background .15s}
+  .menu-item:hover{background:#111}
+  .menu-item-left{display:flex;align-items:center;gap:16px;font-weight:700;font-size:16px}
+  .menu-icon{width:22px;height:22px;color:#ccc;flex-shrink:0}
+  .menu-chevron{color:#555}
+  .logout-btn{margin:28px 16px 0;width:calc(100% - 32px);background:transparent;color:var(--danger);border:1.5px solid #2a1a1a;border-radius:var(--radius);padding:15px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;cursor:pointer;transition:background .2s}
+  .logout-btn:hover{background:rgba(231,76,60,.08)}
+  #page-sub,#page-aboutme,#page-edu{padding-bottom:80px;overflow-y:auto}
+  .sub-header{display:flex;align-items:center;gap:12px;padding:18px 16px;border-bottom:1px solid #1a1a1a;position:sticky;top:0;background:var(--bg);z-index:10}
+  .back-btn{background:none;border:none;color:var(--text);cursor:pointer;display:flex;align-items:center;padding:6px;border-radius:8px;transition:background .2s}
+  .back-btn:hover{background:var(--surface2)}
+  .sub-page-title{font-size:20px;font-weight:900}
+  .sub-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid #141414;cursor:pointer;transition:background .15s}
+  .sub-item:hover{background:#111}
+  .sub-item-thumb{width:72px;height:52px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--surface3)}
+  .sub-item-title{font-weight:800;font-size:14px}
+  .sub-item-meta{color:var(--text-muted);font-size:12px;margin-top:3px}
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 24px;text-align:center;color:var(--text-muted);gap:12px}
+  .empty-icon{font-size:52px;margin-bottom:8px}
+  .empty-state h3{color:var(--text);font-size:18px;font-weight:800}
+  .empty-state p{font-size:14px;line-height:1.6}
+  .settings-item{display:flex;align-items:center;justify-content:space-between;padding:18px 16px;border-bottom:1px solid #141414;cursor:pointer;transition:background .15s}
+  .settings-item:hover{background:#111}
+  .settings-item-left{display:flex;align-items:center;gap:14px;font-weight:700;font-size:15px}
+  .settings-item-value{color:var(--text-muted);font-size:13px;font-weight:600}
+  .notif-item{display:flex;gap:14px;padding:16px;border-bottom:1px solid #141414;cursor:pointer;transition:background .15s}
+  .notif-item:hover{background:#111}
+  .notif-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:6px}
+  .notif-title{font-weight:800;font-size:14px}
+  .notif-body{color:var(--text-muted);font-size:13px;margin-top:3px;line-height:1.4}
+  .notif-time{color:#444;font-size:11px;margin-top:4px;font-weight:600}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:var(--text);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:opacity .3s;white-space:nowrap;border:1px solid #333}
+  .toast.show{opacity:1}
+  .aboutme-hero{background:linear-gradient(180deg,#1a1200 0%,#0a0a0a 100%);padding:32px 20px 24px;text-align:center;border-bottom:1px solid #1e1e1e}
+  .aboutme-welcome{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+  .aboutme-photo-wrap{width:90px;height:90px;border-radius:50%;border:3px solid var(--gold);margin:0 auto 14px;overflow:hidden;background:linear-gradient(135deg,var(--gold),#e67e22);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#111}
+  .aboutme-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .aboutme-name{font-size:26px;font-weight:900;margin-bottom:4px}
+  .aboutme-course{color:var(--gold);font-size:14px;font-weight:700;margin-bottom:14px}
+  .aboutme-intro{font-size:14px;color:#ccc;line-height:1.7;max-width:340px;margin:0 auto}
+  .am-section{padding:20px 16px 0}
+  .am-section-title{font-size:13px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .am-section-title::after{content:'';flex:1;height:1px;background:#222}
+  .am-card{background:var(--surface);border-radius:12px;padding:16px;margin-bottom:12px}
+  .am-label{font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .am-value{font-size:14px;font-weight:700;line-height:1.5}
+  .am-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .am-tag{background:#1e1e1e;border:1px solid #333;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;color:#ddd}
+  .am-tag.gold{background:#1a1500;border-color:var(--gold);color:var(--gold)}
+  .edu-timeline{padding:0 16px}
+  .edu-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid #1a1a1a;position:relative}
+  .edu-item:last-child{border-bottom:none}
+  .edu-icon{width:44px;height:44px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .edu-icon.elem{background:#1a2a1a;border:1px solid #2a4a2a}
+  .edu-icon.hs{background:#1a1a2a;border:1px solid #2a2a4a}
+  .edu-icon.college{background:#1a1200;border:1px solid var(--gold-dark)}
+  .edu-school{font-size:14px;font-weight:800;line-height:1.3}
+  .edu-degree{font-size:12px;color:var(--gold);font-weight:700;margin-top:2px}
+  .edu-years{font-size:11px;color:var(--text-muted);margin-top:3px;font-weight:600}
+  .award-item{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:10px;padding:14px;margin-bottom:10px}
+  .award-icon{font-size:22px;flex-shrink:0}
+  .award-title{font-size:13px;font-weight:800}
+  .award-meta{font-size:12px;color:var(--text-muted);margin-top:2px;font-weight:600}
+  .contact-form{padding:0 16px 16px}
+  .contact-form .form-group{margin-bottom:12px}
+  .contact-send-btn{width:100%;background:var(--gold);color:#111;border:none;border-radius:10px;padding:15px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;cursor:pointer;transition:background .2s}
+  .contact-send-btn:hover{background:var(--gold-dark)}
+  .contact-info-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #141414}
+  .contact-info-icon{width:36px;height:36px;border-radius:8px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .contact-info-label{font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .contact-info-value{font-size:13px;font-weight:700;margin-top:1px}
+  .social-links-row{display:flex;gap:10px;padding:16px;flex-wrap:wrap}
+  .social-pill{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--surface3);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;transition:border-color .2s}
+  .social-pill:hover{border-color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="page active" id="page-signup">
+  <div class="auth-logo">VIU</div>
+  <div class="auth-header">
+    <h1 class="auth-title">Sign Up</h1>
+    <span class="auth-switch-link" onclick="goTo('login')">Log In</span>
+  </div>
+  <div class="social-row">
+    <button class="social-btn">🍎 Apple</button>
+    <button class="social-btn"><span style="color:#4285F4;font-weight:900;">G</span> Google</button>
+    <button class="social-btn"><span style="color:#1877f2;">f</span> Facebook</button>
+  </div>
+  <div class="divider-row">or sign up via email</div>
+  <div class="form-group">
+    <input class="form-input" type="email" id="su-email" placeholder="Email address">
+    <div class="error-msg" id="su-email-err">Please enter a valid email address.</div>
+  </div>
+  <div class="form-group">
+    <input class="form-input" type="password" id="su-password" placeholder="Password (min. 6 characters)">
+    <div class="error-msg" id="su-pass-err">Password must be at least 6 characters.</div>
+  </div>
+  <div class="form-group">
+    <input class="form-input" type="password" id="su-confirm" placeholder="Confirm password">
+    <div class="error-msg" id="su-confirm-err">Passwords do not match.</div>
+  </div>
+  <button class="btn-primary" onclick="handleSignUp()">Sign Up</button>
+  <div class="checkbox-row">
+    <input type="checkbox" id="su-age">
+    <label for="su-age">I am 18 or older. By signing up I agree to <a>Viu Terms & Conditions</a> and <a>Privacy Policy</a>.</label>
+  </div>
+  <div class="checkbox-row">
+    <input type="checkbox" id="su-promo">
+    <label for="su-promo">I agree to receive Viu's promotional materials.</label>
+  </div>
+</div>
+
+<div class="page" id="page-login">
+  <div class="auth-logo">VIU</div>
+  <div class="auth-header">
+    <h1 class="auth-title">Log In</h1>
+    <span class="auth-switch-link" onclick="goTo('signup')">Sign Up</span>
+  </div>
+  <div class="social-row">
+    <button class="social-btn">🍎 Apple</button>
+    <button class="social-btn"><span style="color:#4285F4;font-weight:900;">G</span> Google</button>
+    <button class="social-btn"><span style="color:#1877f2;">f</span> Facebook</button>
+  </div>
+  <div class="divider-row">or log in via email</div>
+  <div class="form-group">
+    <input class="form-input" type="email" id="li-email" placeholder="Email address" value="habagatangela98@email.com">
+    <div class="error-msg" id="li-email-err">Please enter your email address.</div>
+  </div>
+  <div class="form-group">
+    <input class="form-input" type="password" id="li-password" placeholder="Password" value="angela2024">
+    <div class="error-msg" id="li-pass-err">Please enter your password.</div>
+  </div>
+  <button class="btn-primary" onclick="handleLogin()">Log In</button>
+  <div class="forgot-link" onclick="showToast('Password reset email sent!')">Forgot password?</div>
+  <p class="terms-text">By logging in you agree to <a>Viu Terms & Conditions</a> and <a>Privacy Policy</a>.</p>
+</div>
+
+<div class="page" id="page-home">
+  <div class="hero-banner">
+    <img class="hero-img" src="c7a1554d-97c6-465b-88ba-3efd9071ea1b.jpg" alt="Hero" onerror="this.style.background='linear-gradient(135deg,#0d1b2a,#1b3a5c)'">
+    <div class="hero-overlay">
+      <div class="hero-badge">🔥 Trending on Viu</div>
+      <div class="hero-title">Educational Tour</div>
+      <div class="hero-meta">K-Drama • Season 2 • Episode 7</div>
+    </div>
+  </div>
+  <div class="section-title">📸 Photo Gallery</div>
+  <div class="gallery-grid">
+    <div class="gallery-card">
+      <img class="gallery-thumb" src="133a6a77-f31f-498e-8246-ae28ba852627.jpg" alt="Educational Tour Marikina">
+      <div class="gallery-caption">
+        <div class="gallery-caption-title">Educational Tour Marikina</div>
+        <div class="gallery-caption-sub">K-Drama • Romance Fantasy</div>
+      </div>
+    </div>
+    <div class="gallery-card">
+      <img class="gallery-thumb" src="bf38ac17-1847-48a4-9a7a-020267ed7f6a.jpg" alt="Robinson Post">
+      <div class="gallery-caption">
+        <div class="gallery-caption-title">Robinson Post</div>
+        <div class="gallery-caption-sub">K-Drama • Melodrama</div>
+      </div>
+    </div>
+    <div class="gallery-card">
+      <img class="gallery-thumb" src="5fc80bfc-17fb-4945-88f0-cd16156e1577.jpg" alt="Mt. Igmatongtong">
+      <div class="gallery-caption">
+        <div class="gallery-caption-title">Mt. Igmatongtong</div>
+        <div class="gallery-caption-sub">K-Drama • Revenge Thriller</div>
+      </div>
+    </div>
+    <div class="gallery-card">
+      <img class="gallery-thumb" src="b7fdfff5-054d-4481-b2a7-fcd0ff764119.jpg" alt="Indaga coldspring">
+      <div class="gallery-caption">
+        <div class="gallery-caption-title">Indaga </div>
+        <div class="gallery-caption-sub">K-Drama • Romance</div>
+      </div>
+    </div>
+    <div class="gallery-card">
+      <img class="gallery-thumb" src="692a9d39-3043-4fd1-bfb8-0423f5f03809.jpg" alt="San Ramon">
+      <div class="gallery-caption">
+        <div class="gallery-caption-title">San Ramon</div>
+        <div class="gallery-caption-sub">K-Drama • Action Crime</div>
+      </div>
+    </div>
+    <div class="gallery-card">
+      <img class="gallery-thumb" src="607f8f9c-c060-4a98-a220-883e583cedd9.jpg" alt="Patnongon">
+      <div class="gallery-caption">
+        <div class="gallery-caption-title">Aureliana Patnongon</div>
+        <div class="gallery-caption-sub">K-Drama • Rom-Com</div>
+      </div>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="nav-item" onclick="goTo('shorts')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Shorts</div>
+    <div class="nav-item" onclick="goTo('search')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</div>
+    <div class="nav-item" onclick="goTo('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</div>
+  </nav>
+</div>
+
+<div class="page" id="page-search">
+  <div class="search-bar-wrap">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#777"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input type="text" placeholder="Search dramas, movies, shows...">
+  </div>
+  <div class="section-title" style="padding:0 0 12px;">Browse by Genre</div>
+  <div class="genre-grid">
+    <div class="genre-card" style="background:linear-gradient(135deg,#c0392b,#8e44ad);">🎭 K-Drama</div>
+    <div class="genre-card" style="background:linear-gradient(135deg,#2980b9,#1abc9c);">🐉 Chinese Drama</div>
+    <div class="genre-card" style="background:linear-gradient(135deg,#f39c12,#e74c3c);">🎤 Variety Show</div>
+    <div class="genre-card" style="background:linear-gradient(135deg,#27ae60,#2980b9);">⚔️ Anime</div>
+    <div class="genre-card" style="background:linear-gradient(135deg,#8e44ad,#2c3e50);">🔪 Thriller</div>
+    <div class="genre-card" style="background:linear-gradient(135deg,#e67e22,#d35400);">💕 Romance</div>
+  </div>
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="nav-item" onclick="goTo('shorts')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Shorts</div>
+    <div class="nav-item active" onclick="goTo('search')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</div>
+    <div class="nav-item" onclick="goTo('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</div>
+  </nav>
+</div>
+
+<div class="page" id="page-shorts">
+  <div style="font-size:60px;margin-bottom:16px;">▶️</div>
+  <h2 style="font-weight:900;font-size:22px;color:var(--text);margin-bottom:8px;">Shorts</h2>
+  <p>Quick clips and highlights coming soon!</p>
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="nav-item active" onclick="goTo('shorts')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Shorts</div>
+    <div class="nav-item" onclick="goTo('search')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</div>
+    <div class="nav-item" onclick="goTo('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</div>
+  </nav>
+</div>
+
+<div class="page" id="page-profile">
+  <div class="profile-header">
+    <div class="profile-avatar">
+      <img id="profile-photo" src="c7a1554d-97c6-465b-88ba-3efd9071ea1b.jpg" alt="Profile" onerror="this.style.display='none';document.getElementById('profile-initial').style.display='block'">
+      <span id="profile-initial" style="display:none;">A</span>
+    </div>
+    <div>
+      <div class="profile-name" id="profile-name-display">Angela Habagat</div>
+      <div class="profile-subtitle">VIU User</div>
+    </div>
+  </div>
+  <div class="upgrade-banner">
+    <span class="upgrade-banner-text">See Viu Subscription Plans</span>
+    <button class="btn-upgrade">Upgrade Now</button>
+  </div>
+  <div class="profile-menu">
+    <div class="menu-item" onclick="openSub('downloads')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Downloads</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="menu-item" onclick="openSub('history')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>History</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="menu-item" onclick="goTo('aboutme')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>About Me</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="menu-item" onclick="goTo('edu')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>Education & Contact</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="menu-item" onclick="openSub('connect-tv')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>Connect to TV</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="menu-item" onclick="openSub('notifications')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Notifications</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="menu-item" onclick="openSub('settings')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Settings</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="menu-item" onclick="openSub('help')">
+      <div class="menu-item-left"><svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>Help & Support</div>
+      <svg class="menu-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+  </div>
+  <button class="logout-btn" onclick="handleLogout()">Log Out</button>
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="nav-item" onclick="goTo('shorts')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Shorts</div>
+    <div class="nav-item" onclick="goTo('search')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</div>
+    <div class="nav-item active" onclick="goTo('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</div>
+  </nav>
+</div>
+
+<div class="page" id="page-aboutme">
+  <div class="sub-header">
+    <button class="back-btn" onclick="goTo('profile')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <div class="sub-page-title">About Me</div>
+  </div>
+  <div class="aboutme-hero">
+    <div class="aboutme-welcome">✨ Welcome to my page</div>
+    <div class="aboutme-photo-wrap">
+      <img src="myprofile.jpg" alt="Profile" onerror="this.style.display='none';document.getElementById('am-initial').style.display='block'">
+      <span id="am-initial" style="display:none;">A</span>
+    </div>
+    <div class="aboutme-name" id="am-name">Angela Habagat</div>
+    <div class="aboutme-course">Bachelor of Science in Office Administration • 2nd Year</div>
+    <div class="aboutme-intro">Hi! I'm Angela, a passionate student who loves staying organized, learning new technologies, and helping others thrive in a professional setting. Welcome to my personal page!</div>
+  </div>
+  <div class="am-section">
+    <div class="am-section-title">Personal Background</div>
+    <div class="am-card">
+      <div class="am-label">From</div>
+      <div class="am-value">Lacaron, Sibalom, Antique, Philippines</div>
+    </div>
+    <div class="am-card">
+      <div class="am-label">About</div>
+      <div class="am-value" style="color:#ccc;font-size:13px;line-height:1.7;">I grew up in a family that values hard work and education. I am the eldest among three siblings and have always been driven to set a good example. My experiences have shaped me into a responsible, detail-oriented, and people-centered individual.</div>
+    </div>
+  </div>
+  <div class="am-section">
+    <div class="am-section-title">Hobbies &amp; Interests</div>
+    <div class="am-card">
+      <div class="am-tags">
+        <span class="am-tag gold">📚 Reading</span>
+        <span class="am-tag gold">🎬 K-Dramas</span>
+        <span class="am-tag gold">🎨 Design</span>
+        <span class="am-tag gold">🍳 Cooking</span>
+        <span class="am-tag gold">✈️ Travelling</span>
+        <span class="am-tag gold">🎵 Music</span>
+      </div>
+    </div>
+  </div>
+  <div class="am-section">
+    <div class="am-section-title">Skills &amp; Talents</div>
+    <div class="am-card">
+      <div class="am-tags">
+        <span class="am-tag">💻 MS Office Suite</span>
+        <span class="am-tag">📊 Data Entry</span>
+        <span class="am-tag">🗂️ Records Management</span>
+        <span class="am-tag">✉️ Business Writing</span>
+        <span class="am-tag">📅 Scheduling</span>
+        <span class="am-tag">🎤 Public Speaking</span>
+        <span class="am-tag">🤝 Customer Service</span>
+      </div>
+    </div>
+  </div>
+  <div class="am-section" style="padding-bottom:24px;">
+    <div class="am-section-title">Career Goals</div>
+    <div class="am-card">
+      <div class="am-label">Short-term Goal</div>
+      <div class="am-value" style="color:#ccc;font-size:13px;line-height:1.6;">Graduate with honors in BS Office Administration and gain internship experience in a reputable company.</div>
+    </div>
+    <div class="am-card">
+      <div class="am-label">Long-term Goal</div>
+      <div class="am-value" style="color:#ccc;font-size:13px;line-height:1.6;">Become an Executive Assistant or Office Manager in a top organization, and eventually pursue a Master's degree in Business Administration.</div>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="nav-item" onclick="goTo('shorts')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Shorts</div>
+    <div class="nav-item" onclick="goTo('search')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</div>
+    <div class="nav-item" onclick="goTo('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</div>
+  </nav>
+</div>
+
+<div class="page" id="page-edu">
+  <div class="sub-header">
+    <button class="back-btn" onclick="goTo('profile')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <div class="sub-page-title">Education & Contact</div>
+  </div>
+  <div class="am-section" style="padding-top:24px;">
+    <div class="am-section-title">Educational Background</div>
+  </div>
+  <div class="edu-timeline" style="padding:0 16px;">
+    <div class="edu-item">
+      <div class="edu-icon elem">🏫</div>
+      <div>
+        <div class="edu-school">Lacaron Integrated School</div>
+        <div class="edu-degree">Elementary Education</div>
+        <div class="edu-years">📅 2010 – 2016 · Sibalom, Antique</div>
+      </div>
+    </div>
+    <div class="edu-item">
+      <div class="edu-icon hs">🏛️</div>
+      <div>
+        <div class="edu-school">Wright Technological College of Antique-Sibalom branch</div>
+        <div class="edu-degree">Junior & Senior High School</div>
+        <div class="edu-years">📅 2016 – 2022 · Sibalom, Antique</div>
+      </div>
+    </div>
+    <div class="edu-item" style="border-bottom:none;">
+      <div class="edu-icon college">🎓</div>
+      <div>
+        <div class="edu-school">University of Antique-MAIN</div>
+        <div class="edu-degree">BS Office Administration</div>
+        <div class="edu-years">📅 2022 – Present · 2nd Year</div>
+      </div>
+    </div>
+  </div>
+  <div class="am-section" style="padding-top:24px;">
+    <div class="am-section-title">Awards &amp; Achievements</div>
+  </div>
+  <div style="padding:0 16px;">
+    <div class="award-item">
+      <div class="award-icon">🥇</div>
+      <div>
+        <div class="award-title">With Honors Graduate</div>
+        <div class="award-meta">Senior High School · 2022</div>
+      </div>
+    </div>
+    <div class="award-item">
+      <div class="award-icon">🏅</div>
+      <div>
+        <div class="award-title">Best in Office Management</div>
+        <div class="award-meta">College · 1st Year · 2024</div>
+      </div>
+    </div>
+    <div class="award-item">
+      <div class="award-icon">⭐</div>
+      <div>
+        <div class="award-title">Dean's Lister</div>
+        <div class="award-meta">College · 2nd Semester 2024–2025</div>
+      </div>
+    </div>
+  </div>
+  <div class="am-section" style="padding-top:28px;">
+    <div class="am-section-title">Contact Information</div>
+  </div>
+  <div>
+    <div class="contact-info-row">
+      <div class="contact-info-icon">📧</div>
+      <div>
+        <div class="contact-info-label">Email Address</div>
+        <div class="contact-info-value">habagatangela98@email.com</div>
+      </div>
+    </div>
+    <div class="contact-info-row">
+      <div class="contact-info-icon">📱</div>
+      <div>
+        <div class="contact-info-label">Mobile Number</div>
+        <div class="contact-info-value">+63 992 571 2767</div>
+      </div>
+    </div>
+    <div class="contact-info-row" style="border-bottom:none;">
+      <div class="contact-info-icon">📍</div>
+      <div>
+        <div class="contact-info-label">Location</div>
+        <div class="contact-info-value">Lacaron, Sibalom, Antique, Philippines</div>
+      </div>
+    </div>
+  </div>
+  <div class="am-section" style="padding-top:20px;">
+    <div class="am-section-title">Social Media</div>
+  </div>
+  <div class="social-links-row">
+    <div class="social-pill">📘 Facebook</div>
+    <div class="social-pill">📷 Instagram</div>
+    <div class="social-pill">🐦 Twitter/X</div>
+    <div class="social-pill">💼 LinkedIn</div>
+  </div>
+  <div class="am-section" style="padding-top:20px;">
+    <div class="am-section-title">Send a Message</div>
+  </div>
+  <div class="contact-form">
+    <div class="form-group">
+      <input class="form-input" type="text" id="cf-name" placeholder="Your Name">
+    </div>
+    <div class="form-group">
+      <input class="form-input" type="email" id="cf-email" placeholder="Your Email">
+    </div>
+    <div class="form-group">
+      <textarea class="form-input" id="cf-msg" rows="4" placeholder="Your message..." style="resize:none;line-height:1.5;"></textarea>
+    </div>
+    <button class="contact-send-btn" onclick="sendContactForm()">Send Message ✉️</button>
+  </div>
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="nav-item" onclick="goTo('shorts')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Shorts</div>
+    <div class="nav-item" onclick="goTo('search')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</div>
+    <div class="nav-item" onclick="goTo('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</div>
+  </nav>
+</div>
+
+<div class="page" id="page-sub">
+  <div class="sub-header">
+    <button class="back-btn" onclick="goTo('profile')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <div class="sub-page-title" id="sub-page-title">Downloads</div>
+  </div>
+  <div id="sub-page-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var currentUser = null;
+  var registeredUsers = {};
+  registeredUsers['habagatangela98@email.com'] = {
+    password: 'angela2024',
+    name: 'Angela Habagat'
+  };
+  var subTitles = {downloads:'Downloads',history:'History','connect-tv':'Connect to TV',notifications:'Notifications',settings:'Settings',help:'Help & Support'};
+  var sampleData = {
+    downloads:[
+      {img:'https://image.tmdb.org/t/p/w92/qNBAXBIQlnOThrVvA6mA2B5ggV6.jpg',title:'My Demon',meta:'K-Drama • Episode 16 • 450MB'},
+      {img:'https://image.tmdb.org/t/p/w92/clnyhPqj1SNgpAdeSS6a6fwE6Bo.jpg',title:'Queen of Tears',meta:'K-Drama • Episode 8 • 380MB'}
+    ],
+    history:[
+      {img:'https://image.tmdb.org/t/p/w92/9l1eZiJHmhr5jIlthMdJN5WYoff.jpg',title:'Squid Game',meta:'Watched Episode 7 • 1 day ago'},
+      {img:'https://image.tmdb.org/t/p/w92/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg',title:'Vincenzo',meta:'Watched Episode 20 • 3 days ago'},
+      {img:'https://image.tmdb.org/t/p/w92/7IG0BNBiFGlzWR2QoNqXDjuMgAS.jpg',title:'The Glory',meta:'Watched Episode 4 • 1 week ago'}
+    ],
+    'connect-tv':[]
+  };
+  function goTo(pageName) {
+    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+    var t = document.getElementById('page-' + pageName);
+    if (t) { t.classList.add('active'); window.scrollTo(0, 0); }
+  }
+  function openSub(section) {
+    document.getElementById('sub-page-title').textContent = subTitles[section] || section;
+    var content = document.getElementById('sub-page-content');
+    if (section === 'notifications') {
+      content.innerHTML = '<div class="notif-item"><div class="notif-dot"></div><div><div class="notif-title">New Episode Available</div><div class="notif-body">Squid Game Season 2 Episode 8 is now live!</div><div class="notif-time">2 hours ago</div></div></div><div class="notif-item"><div class="notif-dot" style="background:#555;"></div><div><div class="notif-title">Upgrade to Viu Premium</div><div class="notif-body">Watch unlimited content without ads.</div><div class="notif-time">Yesterday</div></div></div>';
+      goTo('sub'); return;
+    }
+    if (section === 'settings') {
+      content.innerHTML = '<div class="settings-item"><div class="settings-item-left">🌐 Language</div><span class="settings-item-value">English ›</span></div><div class="settings-item"><div class="settings-item-left">📺 Video Quality</div><span class="settings-item-value">Auto ›</span></div><div class="settings-item"><div class="settings-item-left">🔔 Push Notifications</div><span class="settings-item-value">On ›</span></div><div class="settings-item"><div class="settings-item-left">🔒 Privacy Policy</div><span class="settings-item-value">›</span></div>';
+      goTo('sub'); return;
+    }
+    if (section === 'help') {
+      content.innerHTML = '<div class="settings-item"><div class="settings-item-left">❓ FAQ</div><span class="settings-item-value">›</span></div><div class="settings-item"><div class="settings-item-left">✉️ Contact Support</div><span class="settings-item-value">support@viu.com ›</span></div><div class="settings-item"><div class="settings-item-left">📄 Terms & Conditions</div><span class="settings-item-value">›</span></div><div class="settings-item"><div class="settings-item-left">ℹ️ About Viu</div><span class="settings-item-value">v5.2.1 ›</span></div>';
+      goTo('sub'); return;
+    }
+    var data = sampleData[section] || [];
+    if (data.length === 0) {
+      content.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><h3>Nothing here yet</h3><p>Items you add will appear here.</p></div>';
+    } else {
+      content.innerHTML = data.map(function(item) {
+        return '<div class="sub-item"><div class="sub-item-thumb"><img src="' + item.img + '" alt="' + item.title + '" style="width:100%;height:100%;object-fit:cover;"></div><div><div class="sub-item-title">' + item.title + '</div><div class="sub-item-meta">' + item.meta + '</div></div></div>';
+      }).join('');
+    }
+    goTo('sub');
+  }
+  function sendContactForm() {
+    var name = document.getElementById('cf-name').value.trim();
+    var email = document.getElementById('cf-email').value.trim();
+    var msg = document.getElementById('cf-msg').value.trim();
+    if (!name || !email || !msg) { showToast('Please fill in all fields.'); return; }
+    document.getElementById('cf-name').value = '';
+    document.getElementById('cf-email').value = '';
+    document.getElementById('cf-msg').value = '';
+    showToast('Message sent! Thank you, ' + name + '!');
+  }
+  function handleSignUp() {
+    var email = document.getElementById('su-email').value.trim();
+    var password = document.getElementById('su-password').value;
+    var confirm = document.getElementById('su-confirm').value;
+    var valid = true;
+    ['su-email-err','su-pass-err','su-confirm-err'].forEach(function(id) { document.getElementById(id).classList.remove('show'); });
+    ['su-email','su-password','su-confirm'].forEach(function(id) { document.getElementById(id).classList.remove('error'); });
+    if (!email || !/\S+@\S+\.\S+/.test(email)) { document.getElementById('su-email-err').classList.add('show'); document.getElementById('su-email').classList.add('error'); valid = false; }
+    if (password.length < 6) { document.getElementById('su-pass-err').classList.add('show'); document.getElementById('su-password').classList.add('error'); valid = false; }
+    if (confirm !== password) { document.getElementById('su-confirm-err').classList.add('show'); document.getElementById('su-confirm').classList.add('error'); valid = false; }
+    if (!valid) return;
+    var n = email.split('@')[0];
+    var display = n.charAt(0).toUpperCase() + n.slice(1);
+    registeredUsers[email] = { password: password, name: display };
+    currentUser = { email: email, name: display };
+    updateProfile();
+    showToast('Account created! Welcome to Viu!');
+    goTo('home');
+  }
+  function handleLogin() {
+    var email = document.getElementById('li-email').value.trim();
+    var password = document.getElementById('li-password').value;
+    var valid = true;
+    ['li-email-err','li-pass-err'].forEach(function(id) { document.getElementById(id).classList.remove('show'); });
+    ['li-email','li-password'].forEach(function(id) { document.getElementById(id).classList.remove('error'); });
+    if (!email) { document.getElementById('li-email-err').classList.add('show'); document.getElementById('li-email').classList.add('error'); valid = false; }
+    if (!password) { document.getElementById('li-pass-err').classList.add('show'); document.getElementById('li-password').classList.add('error'); valid = false; }
+    if (!valid) return;
+    var user = registeredUsers[email];
+    if (user && user.password !== password) {
+      document.getElementById('li-pass-err').textContent = 'Incorrect password.';
+      document.getElementById('li-pass-err').classList.add('show');
+      document.getElementById('li-password').classList.add('error');
+      return;
+    }
+    var n = user ? user.name : (email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1));
+    currentUser = { email: email, name: n };
+    updateProfile();
+    showToast('Welcome back to Viu!');
+    goTo('home');
+  }
+  function handleLogout() {
+    currentUser = null;
+    document.getElementById('li-email').value = 'habagatangela98@email.com';
+    document.getElementById('li-password').value = 'angela2024';
+    ['li-email','li-password'].forEach(function(id) { document.getElementById(id).classList.remove('error'); });
+    ['li-email-err','li-pass-err'].forEach(function(id) { document.getElementById(id).classList.remove('show'); });
+    ['su-email','su-password','su-confirm'].forEach(function(id) {
+      var el = document.getElementById(id); if (el) { el.value = ''; el.classList.remove('error'); }
+    });
+    showToast('Logged out successfully.');
+    setTimeout(function() { goTo('login'); }, 800);
+  }
+  function updateProfile() {
+    if (!currentUser) return;
+    document.getElementById('profile-name-display').textContent = currentUser.name;
+    document.getElementById('am-name').textContent = currentUser.name;
+    var init = document.getElementById('profile-initial');
+    if (init) init.textContent = currentUser.name.charAt(0).toUpperCase();
+    var ainit = document.getElementById('am-initial');
+    if (ainit) ainit.textContent = currentUser.name.charAt(0).toUpperCase();
+  }
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2500);
+  }
+</script>
+</body>
+</html>
